@@ -1,5 +1,5 @@
 """
-M2 support script for the /chess-review slash command. Finds games played
+Support script for the /chess-review slash command. Finds games played
 since the last review, makes sure they have clock + engine data, runs the
 cliff/decay detectors on just those games, and prints structured findings
 for Claude to narrate.

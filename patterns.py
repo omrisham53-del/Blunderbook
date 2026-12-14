@@ -1,5 +1,5 @@
 """
-M5 position-pattern matcher: back-searches your whole archive for positions
+Position-pattern matcher: back-searches your whole archive for positions
 where a concept you have studied was actually live, then shows what you did
 about it.
 
@@ -17,7 +17,8 @@ Each pattern answers two questions, and the second is the one that matters:
 A matcher that only answered the first would produce "this came up 40 times"
 and teach nothing.
 
-Every report also carries a blunder overlay, because of a finding from M4:
+Every report also carries a blunder overlay, because of a finding from the
+conversion work:
 the large majority of lead-losing sequences contain a discrete blunder
 rather than gradual drift. So for each match the report says whether a real
 cliff landed inside the window where the concept was live. "The concept
@@ -441,7 +442,7 @@ def log_concept(text, pattern):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="M5 concept log and position-pattern matcher")
+    ap = argparse.ArgumentParser(description="Concept log and position-pattern matcher")
     ap.add_argument("--list", action="store_true", help="show available patterns")
     ap.add_argument("--pattern", help="pattern to back-search the archive for")
     ap.add_argument("--all", action="store_true", help="run every pattern, summary only")

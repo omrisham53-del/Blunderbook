@@ -1,6 +1,5 @@
 """
-Six detectors over the engine evaluations M1 produces, joined against M0's
-clock data.
+Six detectors over the engine evaluations, joined against the clock data.
 
 What goes wrong in your own moves:
 
@@ -33,7 +32,7 @@ half the information in the table:
 Carried forward from the retired bi-weekly routine: long engine-best streaks
 are frequently hollow (king shuffles in lost endgames, opening-book moves,
 trivial promotions) and must not be scored as skill. is_hollow_streak() is
-the reusable filter for that, for whenever M3/M6 build highlight selection.
+the reusable filter for that, for whenever highlight selection gets built.
 
 Usage:
     python detect.py                 # full report to stdout

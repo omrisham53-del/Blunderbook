@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS moves (
     UNIQUE(game_id, ply)
 );
 
--- M1: engine evaluations, one row per ply once analyzed
+-- engine evaluations, one row per ply once analyzed
 CREATE TABLE IF NOT EXISTS evaluations (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     game_id INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS evaluations (
     UNIQUE(game_id, ply)
 );
 
--- M2: self-review guesses, logged before engine output is seen
+-- self-review guesses, logged before engine output is seen
 CREATE TABLE IF NOT EXISTS annotations (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     game_id INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS annotations (
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
--- M4: conversion drill attempts, one row per attempt at one position
+-- conversion drill attempts, one row per attempt at one position
 CREATE TABLE IF NOT EXISTS conversion_attempts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     fen TEXT NOT NULL,
@@ -88,7 +88,7 @@ CREATE TABLE IF NOT EXISTS conversion_attempts (
     played_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
--- M3: drill history
+-- drill history
 CREATE TABLE IF NOT EXISTS drills (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     fen TEXT NOT NULL,

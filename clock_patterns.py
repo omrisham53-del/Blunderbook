@@ -1,5 +1,5 @@
 """
-Clock-usage PATTERN detection -- an upgrade on clock.py's M0 report, which
+Clock-usage PATTERN detection -- an upgrade on clock.py's report, which
 only surfaces aggregate phase averages and a single game's
 longest/shortest move. This module looks for shapes across all of a
 player's moves, both within one game and across their whole archive:
@@ -17,7 +17,8 @@ and a 3+0 blitz player's "fast" are different seconds, and this has to
 work for whoever's data it's pointed at, not just one person's.
 
 Reuses detect._game_trajectory for the per-ply moves+evaluations join --
-no new data plumbing, just new analysis over what M0/M1 already produce.
+no new data plumbing, just new analysis over what the clock parser and the
+engine pass already produce.
 
 Usage:
     python clock_patterns.py              # archive-wide report to stdout

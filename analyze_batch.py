@@ -1,5 +1,5 @@
 """
-Batch driver for M1: works through games lacking evaluations, newest first,
+Batch driver for the engine pass: works through games lacking evaluations, newest first,
 checkpointing after every single game so it's safe to interrupt and resume
 at any point -- just re-run it.
 

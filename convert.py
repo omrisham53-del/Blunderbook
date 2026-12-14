@@ -1,9 +1,9 @@
 """
-M4 conversion drills: replay your own blown winning positions against a live
+Conversion drills: replay your own blown winning positions against a live
 local Stockfish, from your own side, repeatedly. See
 the project README.
 
-Gated on M0's verdict: if the clock analysis shows plenty of time left on
+Gated on the clock verdict: if the clock analysis shows plenty of time left on
 reaching the endgame, the slow-dissolve failure mode is a technique problem
 rather than a pacing one, and replaying the positions is the right
 intervention. (On the archive this was first built against, it was: ~381s
@@ -15,7 +15,7 @@ Terminal rather than browser because it needs a live engine on every move.
 
 Rule 2 ("never state that a win exists") is in direct tension with the very
 idea of a conversion drill, since "convert this" announces the win by
-construction. Resolved the same way M3 resolved it, by mixing rather than by
+construction. Resolved the same way the drill board resolves it, by mixing rather than by
 weakening the rule: control positions that are NOT winning are dealt into the
 same session (roughly level positions from your own games), and the evaluation
 is never shown while you are playing. You therefore cannot assume a position
@@ -491,7 +491,7 @@ def save(conn, res):
 # --------------------------------------------------------------------------
 
 def main():
-    ap = argparse.ArgumentParser(description="M4 conversion drills against live Stockfish")
+    ap = argparse.ArgumentParser(description="Conversion drills against live Stockfish")
     ap.add_argument("--count", type=int, default=5, help="positions this session")
     ap.add_argument("--attempts", type=int, default=2, help="tries per position")
     ap.add_argument("--opp-elo", type=int, default=DEFAULT_OPP_ELO)

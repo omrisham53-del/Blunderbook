@@ -7,7 +7,7 @@ Drill clock: a stopwatch, not a countdown, and never a forced cutoff. It
 counts up from the moment a drill loads and never ends the drill itself.
 It replaced an earlier two-phase "study, then click Ready" design, which
 put a deliberate extra click in front of every position. The target (8s,
-calibrated to your own measured per-move time from M0 -- rule 4: harder
+calibrated to your own measured per-move time -- rule 4: harder
 than the game, not easier) is shown as a reference point; going over it is
 reported in the feedback after you commit, not enforced by cutting you off
 mid-thought. This also quietly absorbs the recognition-time problem the

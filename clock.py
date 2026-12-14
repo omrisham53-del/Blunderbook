@@ -6,7 +6,8 @@ the project README.
 The hypothesis this exists to test: if you burn most of your clock in the
 opening/early middlegame and reach endgames with little time left, failure
 mode 2 (slow failure to capitalize on a lead) is a time-allocation problem,
-not an endgame-knowledge problem -- which would reshape or remove M4.
+not an endgame-knowledge problem -- which would reshape or remove the
+conversion drills.
 
 Usage:
     python clock.py              # parse unparsed games, then report
@@ -184,7 +185,7 @@ def build_report(conn) -> str:
     lines.append("")
 
     # --- Verdict ---
-    lines.append("## Verdict on the M0 hypothesis\n")
+    lines.append("## Verdict on the clock hypothesis\n")
     win_vals = endgame_entry_clock["win"]
     loss_vals = endgame_entry_clock["loss"]
     if win_vals and loss_vals:
@@ -197,19 +198,20 @@ def build_report(conn) -> str:
         )
         if win_avg < 90:
             lines.append(
-                "\nThis is clock-data-only evidence (no engine join yet -- that's M1), but it "
+                "\nThis is clock-data-only evidence, with no engine evaluations joined in yet, but it "
                 "points toward the time-allocation hypothesis: even in games eventually won, "
                 "the endgame phase is commonly entered with well under two minutes on the clock. "
                 f"{pct_low:.0f}% of games with a detected endgame phase enter it under 60 seconds "
-                "remaining. If this holds up once M1 joins real evaluations (confirming these are "
+                "remaining. If this holds up once the engine evaluations are joined in (confirming these are "
                 "genuinely winning positions, not just games that happened to end in a win), "
-                "failure mode 2 looks more like pacing than missing endgame technique -- M4 should "
+                "failure mode 2 looks more like pacing than missing endgame technique, and the "
+                "conversion drills should "
                 "be reshaped toward clock discipline, not just more endgame study."
             )
         else:
             lines.append(
                 "\nClock doesn't look obviously starved entering the endgame on this cut of the "
-                "data. Worth re-checking once M1's real evaluations are available -- a low-stakes "
+                "data. Worth re-checking once the engine evaluations are available -- a low-stakes "
                 "clock total can still coexist with a technical conversion problem."
             )
     else:

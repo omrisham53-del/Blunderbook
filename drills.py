@@ -1,5 +1,5 @@
 """
-M3 drill generator: builds a drill set as JSON from three sources, shuffled
+Drill generator: builds a drill set as JSON from three sources, shuffled
 together.
 
 The mixing is the mechanism, not a convenience (rule 2 and 3 of the four
