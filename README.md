@@ -2,6 +2,8 @@
 
 Train on the games you actually played.
 
+**[blunderbook site](https://omrisham53-del.github.io/blunderbook/)** · **[setup guide](https://omrisham53-del.github.io/blunderbook/setup.html)**
+
 Blunderbook pulls your own chess.com games, analyses them with a local Stockfish engine, finds the patterns behind how you actually lose, and turns your real mistakes into a drill board you can play in a browser.
 
 **Puzzles always tell you a win is there. Real games never do.** That is the gap this closes. Alongside your own blunders, the drill board mixes in quiet positions from your games where the right answer is simply not to lose anything, so the drill appearing tells you nothing about whether a tactic exists. You have to read the board.
@@ -31,7 +33,7 @@ Everything runs on your machine. Your games, your database, your engine. Nothing
 
 The full walkthrough, written for someone who has never opened a terminal, is here:
 
-**→ [Setup guide](https://claude.ai/code/artifact/b367c456-ddcf-47fc-b10c-0c4fac3d9faa)**
+**→ [Setup guide](https://omrisham53-del.github.io/blunderbook/setup.html)**
 
 The short version:
 
@@ -81,3 +83,7 @@ Nothing passes data to anything else directly. Every stage reads and writes one 
 ## Status
 
 Built as a personal learning project and then generalised so other people can run it. It has been tested end to end from a clean copy against an unrelated chess.com account, but it is one person's tool rather than a polished product. Issues and pull requests welcome.
+
+## License
+
+MIT. Use it, change it, redistribute it; just keep the copyright notice, and it comes with no warranty.

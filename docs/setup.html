@@ -1,0 +1,540 @@
+<title>Blunderbook Setup</title>
+<style>
+  :root {
+    --bg: #f3e8d6;
+    --panel: #fbf4e6;
+    --panel-2: #efe0c4;
+    --ink: #2e2016;
+    --ink-muted: #6b5842;
+    --accent: #b8872e;
+    --accent-ink: #4a3410;
+    --header-bar: #5c4332;
+    --header-ink: #f3e8d6;
+    --good: #4b6b3f;
+    --good-bg: #e3e9dc;
+    --line: #d9c7a6;
+    --shadow: rgba(60, 40, 20, 0.18);
+    --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+    --font-body: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #221a12;
+      --panel: #2d2418;
+      --panel-2: #39301f;
+      --ink: #ede1cb;
+      --ink-muted: #b8a484;
+      --accent: #dba94a;
+      --accent-ink: #2a1c08;
+      --header-bar: #1a130c;
+      --header-ink: #ede1cb;
+      --good: #9bc383;
+      --good-bg: #2a3324;
+      --line: #4a3c29;
+      --shadow: rgba(0, 0, 0, 0.45);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #221a12;
+    --panel: #2d2418;
+    --panel-2: #39301f;
+    --ink: #ede1cb;
+    --ink-muted: #b8a484;
+    --accent: #dba94a;
+    --accent-ink: #2a1c08;
+    --header-bar: #1a130c;
+    --header-ink: #ede1cb;
+    --good: #9bc383;
+    --good-bg: #2a3324;
+    --line: #4a3c29;
+    --shadow: rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    margin: 0;
+    padding: 2.5rem 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .window {
+    width: 100%;
+    max-width: 720px;
+    max-height: calc(100vh - 3rem);
+    background: var(--panel);
+    border-radius: 14px;
+    box-shadow: 0 18px 50px var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .titlebar {
+    background: var(--header-bar);
+    color: var(--header-ink);
+    padding: 0.9rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-shrink: 0;
+  }
+
+  .titlebar .dots { display: flex; gap: 0.4rem; margin-right: 0.3rem; }
+  .titlebar .dots span {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--header-ink); opacity: 0.35;
+  }
+  .titlebar .title {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+  }
+
+  .stepper {
+    display: flex;
+    align-items: center;
+    padding: 1.1rem 1.5rem 0.9rem;
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+
+  .stepper .node {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .stepper .circle {
+    width: 1.9rem; height: 1.9rem; border-radius: 50%;
+    border: 1.5px solid var(--line);
+    color: var(--ink-muted);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 0.85rem; font-weight: 600;
+    background: var(--panel);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+
+  .stepper .circle.current {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .stepper .circle.done {
+    border-color: var(--good);
+    background: var(--good-bg);
+    color: var(--good);
+  }
+
+  .stepper .connector {
+    width: 1.1rem; height: 1.5px; background: var(--line); flex-shrink: 0;
+  }
+
+  main { padding: 1.75rem 1.75rem 1.5rem; min-height: 320px; overflow-y: auto; flex: 1 1 auto; }
+
+  .step { display: none; flex-direction: column; gap: 1rem; }
+  .step.active { display: flex; }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    font-weight: 600;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .step p { margin: 0; max-width: 42em; }
+  .step p.muted { color: var(--ink-muted); font-size: 0.93rem; }
+
+  .icon-row { display: flex; align-items: center; gap: 0.75rem; }
+  .icon-row svg { flex-shrink: 0; }
+
+  .os-tabs {
+    display: flex;
+    gap: 0.4rem;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 0;
+  }
+
+  .os-tab {
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    padding: 0.4rem 0.9rem;
+    border: none;
+    background: none;
+    color: var(--ink-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+
+  .os-tab.active {
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+    font-weight: 600;
+  }
+
+  .os-panel { display: none; flex-direction: column; gap: 0.7rem; }
+  .os-panel.active { display: flex; }
+
+  .os-inline { display: none; }
+  .os-inline.active { display: inline; }
+
+  .card {
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+  }
+
+  .card.callout {
+    border-left: 3px solid var(--accent);
+  }
+
+  code, .mono {
+    font-family: var(--font-mono);
+    font-size: 0.87em;
+    background: var(--panel-2);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+  }
+
+  pre {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    overflow-x: auto;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  a { color: var(--accent-ink); text-decoration: underline; text-decoration-color: var(--accent); }
+  a.button-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--accent);
+    color: var(--accent-ink);
+    text-decoration: none;
+    padding: 0.55rem 1.1rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    width: fit-content;
+  }
+
+  ol, ul { margin: 0; padding-left: 1.3rem; }
+  li { margin-bottom: 0.4rem; }
+  li:last-child { margin-bottom: 0; }
+
+  footer.nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.75rem 1.5rem;
+    border-top: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+
+  .nav button {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 0.55rem 1.2rem;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 1.5px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+  }
+
+  .nav button.primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+
+  .nav button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .nav button:focus-visible, .circle:focus-visible, .os-tab:focus-visible, a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .nav .step-label {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 480px) {
+    main { padding: 1.25rem 1.1rem; }
+    footer.nav { padding: 0.9rem 1.1rem 1.25rem; }
+    .stepper { padding: 0.9rem 1rem 0.7rem; }
+  }
+</style>
+
+<div class="window">
+  <div class="titlebar">
+    <div class="dots"><span></span><span></span><span></span></div>
+    <div class="title">Blunderbook Setup</div>
+  </div>
+
+  <div class="stepper" id="stepper"></div>
+
+  <main>
+
+    <section class="step" data-step="0">
+      <span class="eyebrow">Welcome</span>
+      <h1>Hey! Let's get your chess tool running.</h1>
+      <p>No coding, just a few downloads and quick questions.</p>
+      <p class="muted">Pick your OS. It carries through the rest of the wizard.</p>
+      <div class="os-tabs" id="os-tabs-global">
+        <button class="os-tab" data-os="win">Windows</button>
+        <button class="os-tab" data-os="mac">Mac</button>
+        <button class="os-tab" data-os="linux">Linux</button>
+      </div>
+    </section>
+
+    <section class="step" data-step="1">
+      <span class="eyebrow">Before anything else</span>
+      <h1>Install Python</h1>
+      <p>Python runs the tool behind the scenes. You'll install it once.</p>
+
+      <div class="card">
+        <p style="margin-bottom: 0.5rem;"><strong>Check if you already have it.</strong></p>
+
+        <div class="os-panel" data-os="win">
+          <p>Press <code>Windows</code>, type <code>cmd</code>, press Enter. That's your terminal.</p>
+        </div>
+        <div class="os-panel" data-os="mac">
+          <p>Press <code>Cmd + Space</code>, type <code>Terminal</code>, press Enter.</p>
+        </div>
+        <div class="os-panel" data-os="linux">
+          <p><code>Ctrl + Alt + T</code>, or right-click a folder in your file manager &rarr; "Open Terminal Here."</p>
+        </div>
+
+        <p style="margin: 0.6rem 0 0.3rem;">Type and press Enter:</p>
+        <pre>python --version</pre>
+        <p class="muted" style="margin-top: 0.5rem;">3.10 or higher? Skip to the next step. Not recognized, or older? Keep reading.</p>
+      </div>
+
+      <div class="os-panel" data-os="win">
+        <div class="card callout">
+          <p><strong>Download:</strong> <a class="button-link" href="https://www.python.org/downloads/windows/" target="_blank" rel="noopener">python.org &rarr; Windows installer</a></p>
+          <p class="muted" style="margin-top: 0.6rem;">On the first install screen, tick <strong>"Add python.exe to PATH"</strong>. Without it, the <code>python</code> command won't work.</p>
+        </div>
+      </div>
+      <div class="os-panel" data-os="mac">
+        <div class="card callout">
+          <p><strong>Download:</strong> <a class="button-link" href="https://www.python.org/downloads/macos/" target="_blank" rel="noopener">python.org &rarr; macOS installer</a></p>
+          <p class="muted" style="margin-top: 0.6rem;">Open it, click through like any Mac installer.</p>
+        </div>
+      </div>
+      <div class="os-panel" data-os="linux">
+        <div class="card callout">
+          <p>Almost certainly already installed. If the check above came back empty, search your Software Center for "Python 3."</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="step" data-step="2">
+      <span class="eyebrow">A plain download</span>
+      <h1>Get the project</h1>
+      <p>A plain zip download, nothing more.</p>
+
+      <div class="card callout">
+        <p><strong>On the project's GitHub page:</strong> green <strong>"Code"</strong> button &rarr; <strong>"Download ZIP."</strong> Unzip it anywhere. Documents works fine.</p>
+      </div>
+
+      <p class="muted">Know git? Cloning works too.</p>
+
+      <div class="card">
+        <p>Open the unzipped folder and find <code>scripts/chess</code>. Everything from here happens inside it.</p>
+      </div>
+    </section>
+
+    <section class="step" data-step="3">
+      <span class="eyebrow">The chess brain</span>
+      <h1>Install Stockfish</h1>
+      <p>Stockfish is the free engine that checks your moves.</p>
+
+      <div class="card callout">
+        <p><strong>Download:</strong> <a class="button-link" href="https://stockfishchess.org/download/" target="_blank" rel="noopener">stockfishchess.org &rarr; Download</a></p>
+        <p class="muted" style="margin-top: 0.6rem;">
+          <span class="os-inline active" data-os="win">Click the button under "Windows."</span>
+          <span class="os-inline" data-os="mac">Click the button under "MacOS."</span>
+          <span class="os-inline" data-os="linux">Click the button under "Linux."</span>
+          It's a zip. Open it for the program file inside.
+        </p>
+      </div>
+
+      <div class="card">
+        <p>Move that file into the <code>engine</code> folder inside <code>scripts/chess</code>. No renaming, no settings. That's the whole install.</p>
+      </div>
+    </section>
+
+    <section class="step" data-step="4">
+      <span class="eyebrow">Almost there</span>
+      <h1>Run the setup wizard</h1>
+      <p>A few questions, then it handles the rest.</p>
+
+      <div class="os-panel active" data-os="win">
+        <div class="card callout">
+          <p>In <code>scripts/chess</code>, double-click <code>setup.bat</code>.</p>
+        </div>
+      </div>
+      <div class="os-panel" data-os="mac">
+        <div class="card callout">
+          <p>In <code>scripts/chess</code>, double-click <code>setup.command</code>.</p>
+          <p class="muted" style="margin-top: 0.5rem;">Blocked the first time? Right-click &rarr; <strong>Open</strong> instead.</p>
+        </div>
+      </div>
+      <div class="os-panel" data-os="linux">
+        <div class="card callout">
+          <p>Terminal in <code>scripts/chess</code>, then:</p>
+          <pre>python3 setup_wizard.py</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <p>It'll ask for your chess.com username and time control, then offer to pull your games and build your first drills right away. Say yes.</p>
+      </div>
+
+      <div class="card" style="background: var(--good-bg); border-color: var(--good);">
+        <p style="color: var(--good); font-weight: 600; margin-bottom: 0.3rem;">You're set up.</p>
+        <p class="muted">Played more games? Run <code>/chess-review</code>. It pulls your games itself.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="nav">
+    <button id="back-btn">&larr; Back</button>
+    <span class="step-label" id="step-label"></span>
+    <button id="next-btn" class="primary">Next &rarr;</button>
+  </footer>
+</div>
+
+<script>
+  var STEP_COUNT = 5;
+  var current = 0;
+  var selectedOS = 'win';
+
+  function detectOS() {
+    var p = (navigator.platform || '').toLowerCase();
+    var ua = (navigator.userAgent || '').toLowerCase();
+    if (p.indexOf('mac') !== -1 || ua.indexOf('mac') !== -1) return 'mac';
+    if (p.indexOf('linux') !== -1 && ua.indexOf('android') === -1) return 'linux';
+    return 'win';
+  }
+
+  function buildStepper() {
+    var el = document.getElementById('stepper');
+    el.innerHTML = '';
+    for (var i = 0; i < STEP_COUNT; i++) {
+      var node = document.createElement('div');
+      node.className = 'node';
+      var circle = document.createElement('button');
+      circle.className = 'circle';
+      circle.textContent = (i + 1);
+      circle.setAttribute('aria-label', 'Go to step ' + (i + 1));
+      circle.addEventListener('click', (function (idx) {
+        return function () { goTo(idx); };
+      })(i));
+      node.appendChild(circle);
+      if (i < STEP_COUNT - 1) {
+        var conn = document.createElement('div');
+        conn.className = 'connector';
+        node.appendChild(conn);
+      }
+      el.appendChild(node);
+    }
+  }
+
+  function renderOS() {
+    var panels = document.querySelectorAll('.os-panel, .os-inline');
+    for (var i = 0; i < panels.length; i++) {
+      panels[i].classList.toggle('active', panels[i].getAttribute('data-os') === selectedOS);
+    }
+    var tabs = document.querySelectorAll('.os-tab');
+    for (var j = 0; j < tabs.length; j++) {
+      tabs[j].classList.toggle('active', tabs[j].getAttribute('data-os') === selectedOS);
+    }
+  }
+
+  function render() {
+    var steps = document.querySelectorAll('.step');
+    for (var i = 0; i < steps.length; i++) {
+      steps[i].classList.toggle('active', parseInt(steps[i].getAttribute('data-step'), 10) === current);
+    }
+    var circles = document.querySelectorAll('.stepper .circle');
+    for (var c = 0; c < circles.length; c++) {
+      circles[c].classList.remove('current', 'done');
+      if (c < current) circles[c].classList.add('done');
+      if (c === current) circles[c].classList.add('current');
+    }
+    document.getElementById('back-btn').disabled = (current === 0);
+    var nextBtn = document.getElementById('next-btn');
+    if (current === STEP_COUNT - 1) {
+      nextBtn.textContent = 'Done';
+      nextBtn.disabled = true;
+    } else {
+      nextBtn.textContent = 'Next →';
+      nextBtn.disabled = false;
+    }
+    document.getElementById('step-label').textContent = 'Step ' + (current + 1) + ' of ' + STEP_COUNT;
+    renderOS();
+  }
+
+  function goTo(idx) {
+    current = Math.max(0, Math.min(STEP_COUNT - 1, idx));
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.getElementById('next-btn').addEventListener('click', function () { goTo(current + 1); });
+  document.getElementById('back-btn').addEventListener('click', function () { goTo(current - 1); });
+
+  var osTabs = document.querySelectorAll('.os-tab');
+  for (var t = 0; t < osTabs.length; t++) {
+    osTabs[t].addEventListener('click', function () {
+      selectedOS = this.getAttribute('data-os');
+      renderOS();
+    });
+  }
+
+  selectedOS = detectOS();
+  buildStepper();
+  render();
+</script>

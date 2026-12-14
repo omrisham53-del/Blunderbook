@@ -1,0 +1,844 @@
+<title>Blunderbook</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4e9d8;
+    --bg-alt: #ecdfc8;
+    --surface: #fcf6ea;
+    --ink: #2b1e14;
+    --ink-soft: #52412f;
+    --ink-muted: #6e5b44;
+    --accent: #b8872e;
+    --accent-text: #7a5714;
+    --on-accent: #2e1f06;
+    --accent-wash: rgba(184, 135, 46, 0.14);
+    --line: #dccaa9;
+    --board-light: #f7efe0;
+    --board-dark: #d9c4a0;
+    --piece-light: #fdfaf4;
+    --piece-dark: #352517;
+    --texture-opacity: 0.030;
+    --ornament-opacity: 0.052;
+    --watermark-opacity: 0.065;
+    --shadow-sm: 0 1px 2px rgba(60, 40, 20, 0.05), 0 2px 8px rgba(60, 40, 20, 0.05);
+    --shadow-md: 0 2px 4px rgba(60, 40, 20, 0.06), 0 10px 28px rgba(60, 40, 20, 0.10);
+    --shadow-lg: 0 4px 10px rgba(60, 40, 20, 0.08), 0 18px 44px rgba(60, 40, 20, 0.14);
+    --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #211a12;
+      --bg-alt: #1a140d;
+      --surface: #2c2418;
+      --ink: #efe3cd;
+      --ink-soft: #cbbb9c;
+      --ink-muted: #b09d7e;
+      --accent: #dba94a;
+      --accent-text: #dfb257;
+      --on-accent: #2a1c08;
+      --accent-wash: rgba(219, 169, 74, 0.16);
+      --line: #4b3d29;
+      --board-light: #40351f;
+      --board-dark: #2a2114;
+      --piece-light: #e8dcc2;
+      --piece-dark: #16100a;
+      --texture-opacity: 0.042;
+      --ornament-opacity: 0.060;
+      --watermark-opacity: 0.075;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30), 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.40);
+      --shadow-lg: 0 4px 10px rgba(0, 0, 0, 0.40), 0 18px 44px rgba(0, 0, 0, 0.50);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #211a12;
+    --bg-alt: #1a140d;
+    --surface: #2c2418;
+    --ink: #efe3cd;
+    --ink-soft: #cbbb9c;
+    --ink-muted: #b09d7e;
+    --accent: #dba94a;
+    --accent-text: #dfb257;
+    --on-accent: #2a1c08;
+    --accent-wash: rgba(219, 169, 74, 0.16);
+    --line: #4b3d29;
+    --board-light: #40351f;
+    --board-dark: #2a2114;
+    --piece-light: #e8dcc2;
+    --piece-dark: #16100a;
+    --texture-opacity: 0.042;
+    --ornament-opacity: 0.060;
+    --watermark-opacity: 0.075;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30), 0 2px 8px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.40);
+    --shadow-lg: 0 4px 10px rgba(0, 0, 0, 0.40), 0 18px 44px rgba(0, 0, 0, 0.50);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.68;
+    margin: 0;
+    -moz-text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Faint board texture across the whole page: the surface everything sits on. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      conic-gradient(var(--ink) 0 25%, transparent 0 50%,
+                     var(--ink) 0 75%, transparent 0);
+    background-size: 128px 128px;
+    opacity: var(--texture-opacity);
+  }
+
+  .wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  section {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(3.75rem, 8vw, 6.25rem) 0;
+    background: var(--bg);
+  }
+
+  section.alt { background: var(--bg-alt); }
+
+  /* Oversized piece glyphs, cropped by the section edge. */
+  .ornament {
+    position: absolute;
+    z-index: 0;
+    font-size: clamp(13rem, 27vw, 21rem);
+    line-height: 0.78;
+    color: var(--ink);
+    opacity: var(--ornament-opacity);
+    pointer-events: none;
+    user-select: none;
+    animation: drift 21s ease-in-out infinite alternate;
+  }
+
+  .ornament.o-bishop { right: -2.5rem; top: 12%; }
+  .ornament.o-queen  { left: -4rem; bottom: -5rem; animation-duration: 26s; }
+  .ornament.o-rook   { right: -3rem; bottom: -4rem; animation-duration: 24s; }
+  .ornament.o-king   { left: 50%; top: 45%; transform: translate(-50%, -50%); animation: none; }
+
+  @keyframes drift {
+    from { transform: translateY(-9px); }
+    to   { transform: translateY(9px); }
+  }
+
+  @media (max-width: 700px) { .ornament { display: none; } }
+
+  /* ---------- Type ---------- */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+    background: var(--accent-wash);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 5px;
+    margin-bottom: 1.25rem;
+  }
+
+  .eyebrow .pip { font-size: 0.95rem; line-height: 1; }
+
+  .wordmark {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    font-weight: 600;
+    letter-spacing: 0.005em;
+    color: var(--ink);
+    margin-bottom: 1.6rem;
+  }
+
+  .wordmark .wm-pip {
+    font-size: 1.35rem;
+    line-height: 1;
+    color: var(--accent-text);
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-wrap: balance;
+    color: var(--ink);
+    margin: 0 0 1rem;
+  }
+
+  h1 {
+    font-size: clamp(2.3rem, 6.2vw, 3.5rem);
+    line-height: 1.06;
+    letter-spacing: -0.021em;
+    max-width: 15em;
+  }
+
+  h2 {
+    font-size: clamp(1.6rem, 3.6vw, 2.15rem);
+    line-height: 1.16;
+    letter-spacing: -0.013em;
+    max-width: 18em;
+  }
+
+  p {
+    margin: 0 0 1rem;
+    max-width: 36em;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  p:last-child { margin-bottom: 0; }
+
+  .lede {
+    font-size: clamp(1.07rem, 2.1vw, 1.2rem);
+    line-height: 1.6;
+    color: var(--ink-muted);
+    max-width: 34em;
+  }
+
+  a { color: var(--accent-text); }
+
+  a:focus-visible, .btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  /* ---------- Buttons ---------- */
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 0.72rem 1.35rem;
+    border-radius: 10px;
+    text-decoration: none;
+    border: 1.5px solid transparent;
+    transition: transform 0.16s ease, box-shadow 0.22s ease,
+                background-color 0.22s ease, border-color 0.22s ease;
+  }
+
+  .btn.primary {
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .btn.primary:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+
+  .btn.secondary {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--line);
+  }
+
+  .btn.secondary:hover { background: var(--surface); border-color: var(--accent); }
+
+  /* ---------- Hero ---------- */
+  .hero { padding-top: clamp(4.5rem, 10vw, 7rem); }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: clamp(2rem, 5vw, 3.5rem);
+    align-items: center;
+  }
+
+  .board {
+    --sq: 26px;
+    position: relative;
+    width: calc(var(--sq) * 8);
+    height: calc(var(--sq) * 8);
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: var(--board-light);
+    background-image:
+      conic-gradient(var(--board-dark) 0 25%, transparent 0 50%,
+                     var(--board-dark) 0 75%, transparent 0);
+    background-size: calc(var(--sq) * 2) calc(var(--sq) * 2);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .board .pc,
+  .board .flag {
+    position: absolute;
+    width: var(--sq);
+    height: var(--sq);
+    left: calc(var(--sq) * var(--c));
+    top: calc(var(--sq) * var(--r));
+  }
+
+  .board .pc {
+    display: grid;
+    place-items: center;
+    font-size: calc(var(--sq) * 0.84);
+    line-height: 1;
+    opacity: 0;
+    animation: pc-in 0.45s ease forwards;
+    animation-delay: var(--d, 0s);
+  }
+
+  .board .pc.dark { color: var(--piece-dark); }
+
+  .board .pc.light {
+    color: var(--piece-light);
+    -webkit-text-stroke: 1.1px var(--piece-dark);
+    text-shadow: 0 0 1px var(--piece-dark);
+  }
+
+  .board .flag {
+    opacity: 0;
+    animation: flag-in 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    animation-delay: var(--d, 0s);
+  }
+
+  .board .flag::after {
+    content: "";
+    position: absolute;
+    inset: 20%;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: var(--accent-wash);
+  }
+
+  @keyframes pc-in {
+    from { opacity: 0; transform: translateY(-5px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  @keyframes flag-in {
+    from { opacity: 0; transform: scale(0.35); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .board-caption {
+    margin-top: 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    text-align: center;
+    opacity: 0;
+    animation: pc-in 0.6s ease forwards;
+    animation-delay: 1.5s;
+  }
+
+  @media (max-width: 760px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .board { --sq: 22px; }
+  }
+
+  /* ---------- Quotes ---------- */
+  .quote {
+    position: relative;
+    margin: 2.25rem 0 0;
+    padding-left: 2.75rem;
+    max-width: 34em;
+  }
+
+  .quote::before {
+    content: "\201C";
+    position: absolute;
+    left: 0;
+    top: -0.3em;
+    font-family: var(--font-display);
+    font-size: 3.5rem;
+    line-height: 1;
+    color: var(--accent);
+    opacity: 0.45;
+  }
+
+  .quote p {
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 2.1vw, 1.28rem);
+    font-style: italic;
+    line-height: 1.52;
+    color: var(--ink);
+    max-width: none;
+    margin: 0;
+  }
+
+  .quote cite {
+    display: block;
+    margin-top: 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-style: normal;
+    letter-spacing: 0.02em;
+    color: var(--ink-muted);
+  }
+
+  .quote cite em { font-style: italic; }
+
+  /* ---------- Stages ---------- */
+  .stages-list { list-style: none; margin: 2.75rem 0 0; padding: 0; }
+
+  .stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+    gap: 1.35rem;
+    padding-bottom: 2.1rem;
+  }
+
+  .stage:last-child { padding-bottom: 0; }
+
+  .stage::before {
+    content: "";
+    position: absolute;
+    left: calc(1.625rem - 1px);
+    top: 3.4rem;
+    bottom: 0.3rem;
+    width: 2px;
+    background: var(--line);
+  }
+
+  .stage:last-child::before { content: none; }
+
+  .stage.pre-optional::before {
+    width: 0;
+    background: none;
+    border-left: 2px dashed var(--line);
+  }
+
+  .stage-mark {
+    position: relative;
+    z-index: 1;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    color: var(--accent-text);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .stage.optional .stage-mark {
+    background: transparent;
+    border-style: dashed;
+    border-color: var(--ink-muted);
+    color: var(--ink-muted);
+    box-shadow: none;
+  }
+
+  .stage h3 {
+    font-size: 1.14rem;
+    line-height: 1.3;
+    margin: 0.55rem 0 0.35rem;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .stage p {
+    color: var(--ink-muted);
+    font-size: 0.96rem;
+    line-height: 1.62;
+    margin: 0;
+    max-width: 40em;
+  }
+
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.1rem 0.5rem;
+  }
+
+  /* ---------- Rules ---------- */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem;
+    margin-top: 2.5rem;
+  }
+
+  @media (max-width: 620px) { .rules-grid { grid-template-columns: 1fr; } }
+
+  .rule {
+    position: relative;
+    overflow: hidden;
+    padding: 1.45rem 1.5rem 1.55rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.2s ease, box-shadow 0.25s ease;
+  }
+
+  .rule:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+  /* Ascending piece value, matching the 01 to 04 order. */
+  .rule::after {
+    content: attr(data-piece);
+    position: absolute;
+    right: 0.1rem;
+    bottom: -1.1rem;
+    font-size: 5.4rem;
+    line-height: 1;
+    color: var(--ink);
+    opacity: var(--watermark-opacity);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .rule .num {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent-text);
+    opacity: 0.5;
+    margin-bottom: 0.6rem;
+  }
+
+  .rule p {
+    position: relative;
+    z-index: 1;
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: var(--ink-muted);
+    margin: 0;
+    max-width: none;
+  }
+
+  .rule strong { color: var(--ink); font-weight: 600; }
+
+  /* ---------- Privacy ---------- */
+  .privacy-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.75rem;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    padding: 0.42rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-muted);
+  }
+
+  .pill::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* ---------- Final CTA ---------- */
+  .final-cta { text-align: center; padding-bottom: clamp(3rem, 6vw, 4.5rem); }
+  .final-cta h2, .final-cta .lede { margin-left: auto; margin-right: auto; }
+  .final-cta .cta-row { justify-content: center; }
+
+  footer {
+    position: relative;
+    background: var(--bg-alt);
+    padding: 0 0 3.25rem;
+    text-align: center;
+    color: var(--ink-muted);
+    font-size: 0.84rem;
+    font-family: var(--font-mono);
+    letter-spacing: 0.02em;
+  }
+
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    letter-spacing: 0.005em;
+    color: var(--ink);
+    margin-bottom: 0.7rem;
+  }
+
+  .footer-brand span { color: var(--accent-text); font-size: 1.45rem; line-height: 1; }
+
+  /* ---------- Motion ---------- */
+  .js-anim .stage,
+  .js-anim .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.55s cubic-bezier(0.22, 0.61, 0.36, 1),
+                transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
+    transition-delay: calc(var(--i, 0) * 65ms);
+  }
+
+  .js-anim .stage.visible,
+  .js-anim .reveal.visible { opacity: 1; transform: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js-anim .stage,
+    .js-anim .reveal { opacity: 1; transform: none; transition: none; }
+    .ornament { animation: none; }
+    .board .pc, .board .flag, .board-caption { animation: none; opacity: 1; }
+    .btn, .rule { transition: none; }
+    .btn.primary:hover, .rule:hover { transform: none; }
+  }
+</style>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="wordmark"><span class="wm-pip" aria-hidden="true">&#9822;</span>Blunderbook</div>
+      <span class="eyebrow">Open-source &middot; runs on your own machine</span>
+      <h1>Train on the games you actually played.</h1>
+      <p class="lede">Pull your own chess.com games, find your real mistakes with a local chess engine, and drill the exact positions you got wrong. Not a stranger's puzzles.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="setup.html" target="_blank" rel="noopener">Get started &rarr;</a>
+        <a class="btn secondary" href="https://github.com/omrisham53-del/blunderbook" rel="noopener">View the code</a>
+      </div>
+    </div>
+    <div>
+      <div class="board" aria-hidden="true">
+        <span class="pc dark"  style="--c:6; --r:0; --d:0.15s">&#9818;</span>
+        <span class="pc dark"  style="--c:5; --r:1; --d:0.22s">&#9823;</span>
+        <span class="pc dark"  style="--c:7; --r:1; --d:0.29s">&#9823;</span>
+        <span class="pc dark"  style="--c:3; --r:2; --d:0.36s">&#9822;</span>
+        <span class="pc dark"  style="--c:1; --r:3; --d:0.43s">&#9820;</span>
+        <span class="pc light" style="--c:4; --r:4; --d:0.50s">&#9819;</span>
+        <span class="pc light" style="--c:2; --r:5; --d:0.57s">&#9821;</span>
+        <span class="pc light" style="--c:6; --r:6; --d:0.64s">&#9823;</span>
+        <span class="pc light" style="--c:7; --r:7; --d:0.71s">&#9818;</span>
+        <span class="flag" style="--c:4; --r:2; --d:1.05s"></span>
+        <span class="flag" style="--c:2; --r:4; --d:1.20s"></span>
+        <span class="flag" style="--c:5; --r:5; --d:1.35s"></span>
+      </div>
+      <div class="board-caption">Your games, your mistakes, marked</div>
+    </div>
+  </div>
+</section>
+
+<section class="insight alt">
+  <span class="ornament o-bishop" aria-hidden="true">&#9821;</span>
+  <div class="wrap reveal">
+    <span class="eyebrow"><span class="pip" aria-hidden="true">&#9823;</span>Why this exists</span>
+    <h2>Puzzles always tell you a win is there. Real games never do.</h2>
+    <p>Most training tools hand you a position and guarantee there's a tactic to find. That guarantee is itself a hint, and it's exactly the thing real games never give you. This pipeline trains on your own games instead. Some of the positions it shows you have a win hiding in them. Some don't. Telling the difference is the actual skill.</p>
+    <blockquote class="quote">
+      <p>You may learn much more from a game you lose than from a game you win. You will have to lose hundreds of games before becoming a good player.</p>
+      <cite>Jos&eacute; Ra&uacute;l Capablanca, <em>Chess Fundamentals</em> (1921)</cite>
+    </blockquote>
+  </div>
+</section>
+
+<section class="stages">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow"><span class="pip" aria-hidden="true">&#9820;</span>How it works</span>
+      <h2>One pipeline, built from your own games.</h2>
+      <p>Each stage feeds the next. Run it once after every session you play.</p>
+    </div>
+
+    <ol class="stages-list">
+      <li class="stage" style="--i: 0">
+        <div class="stage-mark">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v10.5"/><path d="M7.5 10 12 14.5 16.5 10"/><path d="M4.5 18.5h15"/></svg>
+        </div>
+        <div>
+          <h3>Pull your games</h3>
+          <p>Straight from chess.com's public history. No membership, no manual exporting.</p>
+        </div>
+      </li>
+
+      <li class="stage" style="--i: 1">
+        <div class="stage-mark">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.25"/><path d="M12 7.25V12l3.25 1.9"/></svg>
+        </div>
+        <div>
+          <h3>Check your clock</h3>
+          <p>Timing patterns across every move you've played, not just your single slowest one.</p>
+        </div>
+      </li>
+
+      <li class="stage" style="--i: 2">
+        <div class="stage-mark">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.25" y="7.25" width="9.5" height="9.5" rx="2.25"/><path d="M10 4.6v2.65M14 4.6v2.65M10 16.75v2.65M14 16.75v2.65M4.6 10h2.65M4.6 14h2.65M16.75 10h2.65M16.75 14h2.65"/></svg>
+        </div>
+        <div>
+          <h3>Run the engine</h3>
+          <p>A real local chess engine grades every single position you faced.</p>
+        </div>
+      </li>
+
+      <li class="stage" style="--i: 3">
+        <div class="stage-mark">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.75" cy="10.75" r="5.75"/><path d="M14.9 14.9 19.5 19.5"/></svg>
+        </div>
+        <div>
+          <h3>Find your real mistakes</h3>
+          <p>Single-move blunders, and leads that quietly faded with no one move to blame.</p>
+        </div>
+      </li>
+
+      <li class="stage" style="--i: 4">
+        <div class="stage-mark">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.25"/><path d="M9.6 9.75a2.45 2.45 0 1 1 3.35 2.3c-.62.26-.95.82-.95 1.5v.3"/><circle cx="12" cy="16.6" r="0.65" fill="currentColor" stroke="none"/></svg>
+        </div>
+        <div>
+          <h3>Test yourself first</h3>
+          <p>A new habit, not a quiz. Guessing what went wrong before you're told trains you to read a position the moment you see it, the same skill you need in your very next game.</p>
+        </div>
+      </li>
+
+      <li class="stage pre-optional" style="--i: 5">
+        <div class="stage-mark">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.25"/><circle cx="12" cy="12" r="3.75"/><circle cx="12" cy="12" r="0.9" fill="currentColor" stroke="none"/></svg>
+        </div>
+        <div>
+          <h3>Drill your blunders</h3>
+          <p>Your exact positions, shown cold and clocked. Clean positions mixed in, so a drill never means "something's wrong here."</p>
+        </div>
+      </li>
+
+      <li class="stage optional" style="--i: 6">
+        <div class="stage-mark">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.6v12.9"/><path d="M12 6.6C10.5 5.3 8.6 4.7 6 4.7a1 1 0 0 0-1 1v11.2a1 1 0 0 0 1 1c2.6 0 4.5.6 6 1.9"/><path d="M12 6.6c1.5-1.3 3.4-1.9 6-1.9a1 1 0 0 1 1 1v11.2a1 1 0 0 1-1 1c-2.6 0-4.5.6-6 1.9"/></svg>
+        </div>
+        <div>
+          <h3>Tie in a chess book <span class="tag">optional</span></h3>
+          <p>Log an idea as you read it, and find every moment in your own games where it actually applied.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="rules alt">
+  <span class="ornament o-queen" aria-hidden="true">&#9819;</span>
+  <div class="wrap reveal">
+    <span class="eyebrow"><span class="pip" aria-hidden="true">&#9819;</span>What makes it different</span>
+    <h2>Four rules every drill has to follow.</h2>
+    <p>Easy to build a training tool that quietly teaches you to wait for a hint. These exist to prevent that.</p>
+
+    <div class="rules-grid">
+      <div class="rule" data-piece="&#9823;"><span class="num">01</span><p><strong>Commit before you're told why.</strong> The position comes first, the explanation only after you've moved.</p></div>
+      <div class="rule" data-piece="&#9822;"><span class="num">02</span><p><strong>Never reveals a win exists.</strong> Not in the UI, not in the framing, not ever before you commit.</p></div>
+      <div class="rule" data-piece="&#9821;"><span class="num">03</span><p><strong>Clean positions, mixed in.</strong> Some drills have no tactic at all. On purpose.</p></div>
+      <div class="rule" data-piece="&#9820;"><span class="num">04</span><p><strong>Clocked tighter than the game.</strong> Training is supposed to be harder than playing, not easier.</p></div>
+    </div>
+
+    <blockquote class="quote">
+      <p>The clock is just as much a part of the game as the board and pieces. Losing because of time trouble is no different than losing because of weak play.</p>
+      <cite>John Nunn, Grandmaster</cite>
+    </blockquote>
+  </div>
+</section>
+
+<section class="privacy">
+  <span class="ornament o-rook" aria-hidden="true">&#9820;</span>
+  <div class="wrap reveal">
+    <span class="eyebrow"><span class="pip" aria-hidden="true">&#9823;</span>Your data</span>
+    <h2>Runs on your machine. Stays on your machine.</h2>
+    <p>Your games, your engine, your drills. Nothing is uploaded, nothing is shared, and nobody else ever sees your account.</p>
+    <div class="privacy-row">
+      <span class="pill">No membership required</span>
+      <span class="pill">No account needed for puzzles</span>
+      <span class="pill">Works fully offline once set up</span>
+    </div>
+  </div>
+</section>
+
+<section class="final-cta alt">
+  <span class="ornament o-king" aria-hidden="true">&#9818;</span>
+  <div class="wrap reveal">
+    <h2>See your own patterns.</h2>
+    <p class="lede">A guided setup walks you through everything. No coding required.</p>
+    <div class="cta-row">
+      <a class="btn primary" href="setup.html" target="_blank" rel="noopener">Get started &rarr;</a>
+      <a class="btn secondary" href="https://github.com/omrisham53-del/blunderbook" rel="noopener">View the code</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-brand"><span aria-hidden="true">&#9822;</span>Blunderbook</div>
+    Open source. Built with Claude Code.
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var items = document.querySelectorAll('.stage, .reveal');
+
+    // Only arm the reveal once JS is confirmed running, so content is never
+    // left invisible if the script fails or is blocked.
+    root.classList.add('js-anim');
+
+    if (!('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('visible'); });
+      return;
+    }
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+    items.forEach(function (el) { io.observe(el); });
+  })();
+</script>
