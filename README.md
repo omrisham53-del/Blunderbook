@@ -2,7 +2,7 @@
 
 Train on the games you actually played.
 
-**[blunderbook site](https://omrisham53-del.github.io/blunderbook/)** · **[setup guide](https://omrisham53-del.github.io/blunderbook/setup.html)**
+**[blunderbook site](https://omrisham53-del.github.io/Blunderbook/)** · **[setup guide](https://omrisham53-del.github.io/Blunderbook/setup.html)**
 
 Blunderbook pulls your own chess.com games, analyses them with a local Stockfish engine, finds the patterns behind how you actually lose, and turns your real mistakes into a drill board you can play in a browser.
 
@@ -33,7 +33,7 @@ Everything runs on your machine. Your games, your database, your engine. Nothing
 
 The full walkthrough, written for someone who has never opened a terminal, is here:
 
-**→ [Setup guide](https://omrisham53-del.github.io/blunderbook/setup.html)**
+**→ [Setup guide](https://omrisham53-del.github.io/Blunderbook/setup.html)**
 
 The short version:
 
