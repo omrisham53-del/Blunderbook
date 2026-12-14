@@ -4,7 +4,7 @@ that still lacks one, and applies written explanations back to the drill set.
 
 This script deliberately writes NO prose. It is the "Stockfish supplies the
 number" half of the system's division of labour; the reason a move loses is
-written by a language model reading this evidence -- see the `chess-explain`
+written by a language model reading this evidence -- see the `chess-review`
 command. Keeping the two apart is what stops an explanation from asserting
 something the engine never actually said.
 

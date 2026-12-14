@@ -62,7 +62,7 @@ def main():
 
     # The drill set carries a written explanation per position, composed by a
     # language model from engine evidence rather than generated here (see the
-    # chess-explain command). Nothing breaks without them -- the board still
+    # chess-review command). Nothing breaks without them -- the board still
     # scores answers and shows the engine move -- so this is a pointer, not an error.
     drill_set = config.OUTPUT_DIR / "drill-set.json"
     if drill_set.exists():
@@ -73,7 +73,7 @@ def main():
             bare = 0
         if bare:
             print(f"\n{bare} of your drills have no written explanation yet. To add",
-                  "them, run the /chess-explain command in Claude Code.")
+                  "them, run /chess-review in Claude Code from this folder.")
 
 
 if __name__ == "__main__":

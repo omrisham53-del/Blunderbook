@@ -431,11 +431,53 @@
         <p>It'll ask for your chess.com username and time control, then offer to pull your games and build your first drills right away. Say yes.</p>
       </div>
 
-      <div class="card" style="background: var(--good-bg); border-color: var(--good);">
-        <p style="color: var(--good); font-weight: 600; margin-bottom: 0.3rem;">You're set up.</p>
-        <p class="muted">Played more games? Run <code>/chess-review</code>. It pulls your games itself.</p>
-      </div>
-    </section>
+      <div class="card">
+            <p>When it finishes it prints the path to your drill board. Open that file in any browser and you can start drilling straight away.</p>
+          </div>
+        </section>
+
+        <section class="step" data-step="5">
+          <span class="eyebrow">The other half</span>
+          <h1>Install Claude Code</h1>
+          <p>Your board works now, but it has no explanations on it and no way to review a session. That part runs through Claude Code, and it is where most of the value is.</p>
+
+          <div class="card">
+            <p>Blunderbook ships one command, <code>/chess-review</code>. You run it after you play. It pulls your new games, asks you five questions about how the session felt <em>before</em> it shows you anything, and only then tells you what the engine found and how close your read was. It also writes the plain-language explanation under every drill on your board.</p>
+          </div>
+
+          <div class="card">
+            <p>Install it from <a href="https://claude.ai/code" target="_blank" rel="noopener">claude.ai/code</a>. You will need a Claude account.</p>
+          </div>
+
+          <div class="card callout">
+            <p style="font-weight: 600; margin-bottom: 0.3rem;">Open Claude Code inside this folder.</p>
+            <p>This is the step people miss. Claude Code looks for commands in the folder it is opened in, so if you start it anywhere else, <code>/chess-review</code> will not exist. Open the unzipped Blunderbook folder, then start Claude Code there.</p>
+          </div>
+
+          <div class="os-panel active" data-os="win">
+            <div class="card">
+              <p>In File Explorer, open the Blunderbook folder, click the address bar, type <code>cmd</code> and press Enter. Then run:</p>
+              <pre>claude</pre>
+            </div>
+          </div>
+          <div class="os-panel" data-os="mac">
+            <div class="card">
+              <p>Right-click the Blunderbook folder &rarr; <strong>New Terminal at Folder</strong>. Then run:</p>
+              <pre>claude</pre>
+            </div>
+          </div>
+          <div class="os-panel" data-os="linux">
+            <div class="card">
+              <p>Right-click the Blunderbook folder &rarr; <strong>Open Terminal Here</strong>. Then run:</p>
+              <pre>claude</pre>
+            </div>
+          </div>
+
+          <div class="card" style="background: var(--good-bg); border-color: var(--good);">
+            <p style="color: var(--good); font-weight: 600; margin-bottom: 0.3rem;">You're set up.</p>
+            <p class="muted">Type <code>/chess-review</code> and press Enter. The first time, there will be no new games to review, so it will write the explanations onto the drills it just built. After that, play some games and run it again.</p>
+          </div>
+        </section>
 
   </main>
 
@@ -447,7 +489,7 @@
 </div>
 
 <script>
-  var STEP_COUNT = 5;
+  var STEP_COUNT = 6;
   var current = 0;
   var selectedOS = 'win';
 

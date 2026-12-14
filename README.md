@@ -19,7 +19,7 @@ Everything runs on your machine. Your games, your database, your engine. Nothing
 - **Analyses** positions with Stockfish at depth 18 and records the centipawn loss of every move you played.
 - **Finds the patterns.** Single-move collapses, leads that erode slowly with no single blunder, whether your mistakes come from fast moves or slow ones, how you play right after your opponent errs, blunder rate by move type and by how much clock you have left.
 - **Builds drills** from your own blunders, your own quiet positions, and optionally a rating-matched slice of the Lichess puzzle database, baked into a single self-contained HTML file that works offline.
-- **Explains them.** An engine scan assembles the evidence; your own Claude Code writes the reasoning.
+- **Explains them.** An engine scan assembles the evidence; Claude Code writes the reasoning on top of it.
 - **Conversion drills.** Replays positions you actually had winning and makes you convert them against a live engine.
 
 ## What you need
@@ -27,7 +27,7 @@ Everything runs on your machine. Your games, your database, your engine. Nothing
 - **Python 3.10 or newer.**
 - **Stockfish.** Download it, drop the file into the `engine/` folder, don't rename it. No PATH setup, no package manager.
 - **A chess.com account.** Only yours. The tool never sees anyone else's games.
-- **Claude Code**, for the two steps where a model writes prose rather than code: the session review and the drill explanations. The rest is plain Python and runs without it.
+- **Claude Code**, and this is not optional. One command, `/chess-review`, runs the whole session routine: it asks what you thought went wrong before showing you anything, then explains what the engine actually found, and writes the explanations onto your drills. The Python underneath produces numbers. `/chess-review` is what turns them into something you can use. **Claude Code has to be opened in this folder**, because that is how it finds the command.
 
 ## Getting started
 
