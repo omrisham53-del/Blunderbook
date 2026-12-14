@@ -1,0 +1,30 @@
+# Personal config: your chess.com username, time control, engine path.
+# Copy config.example.json to config.json and fill it in.
+config.json
+
+# Your local database of games, moves and evaluations. Rebuildable by re-running fetch.py.
+chess.db
+
+# The Stockfish binary you drop in. Keep the folder and its README, never the executable.
+engine/*
+!engine/README.md
+
+# Generated reports, drill sets, study log and the HTML board.
+output/
+
+# Lichess puzzle database: the 300MB download and the filtered slice taken from it.
+lichess_db_puzzle.csv.zst
+puzzles_filtered.csv
+
+# Working files passed between explain_drills.py and whoever writes the prose.
+explanations-evidence.json
+written-explanations.json
+
+# Analysis run log.
+analysis_log.txt
+
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store

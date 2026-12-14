@@ -1,0 +1,6 @@
+{
+  "username": "your-chess-com-username",
+  "time_class": "rapid",
+  "time_control": "600",
+  "stockfish_path": null
+}
