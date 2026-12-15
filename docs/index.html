@@ -281,7 +281,7 @@
   }
 
   .board {
-    --sq: 26px;
+    --sq: clamp(28px, 3.1vw, 44px);
     position: relative;
     width: calc(var(--sq) * 8);
     height: calc(var(--sq) * 8);
@@ -364,7 +364,7 @@
 
   @media (max-width: 760px) {
     .hero-grid { grid-template-columns: 1fr; }
-    .board { --sq: 22px; }
+    .board { --sq: clamp(26px, 8vw, 46px); }
   }
 
   /* ---------- Quotes ---------- */
