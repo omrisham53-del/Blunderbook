@@ -420,8 +420,12 @@
       </div>
       <div class="os-panel" data-os="mac">
         <div class="card callout">
-          <p>In that folder, double-click <code>setup.command</code>.</p>
-          <p class="muted" style="margin-top: 0.5rem;">Blocked the first time? Right-click &rarr; <strong>Open</strong> instead.</p>
+          <p>Mac blocks every downloaded script the first time, before it has ever run &mdash; that warning is standard for anything downloaded this way, not a real finding about this project. Clear it once, for this folder only, rather than fighting the dialog:</p>
+          <p style="margin-top: 0.6rem;">Open Terminal (the same one from step 1). Type <code>cd </code> with a space after it, then drag the unzipped Blunderbook folder into the window &mdash; it fills in the path &mdash; and press Enter. Then paste this and press Enter:</p>
+          <pre>xattr -dr com.apple.quarantine .</pre>
+        </div>
+        <div class="card">
+          <p>Now double-click <code>setup.command</code> in that folder. It opens clean, no warning.</p>
         </div>
       </div>
       <div class="os-panel" data-os="linux">
@@ -433,6 +437,7 @@
 
       <div class="card">
         <p>It'll ask for your chess.com username and time control, then offer to pull your games and build your first drills right away. Say yes.</p>
+        <p class="muted" style="margin-top: 0.5rem;">Just the username &mdash; no password, no API key, nothing to log into. Chess.com's full game history is already public for every account; this only reads the same thing your own profile page shows.</p>
       </div>
 
       <div class="card">

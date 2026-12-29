@@ -42,6 +42,16 @@ def parse_clock(comment: str):
     return int(h) * 3600 + int(mi) * 60 + float(s)
 
 
+def _node_comment(node) -> str:
+    """python-chess renamed GameNode.comment (a single string, pre-2.0) to
+    .comments (a list) in 2.0. Support whichever one is actually installed --
+    requirements.txt pins <2, but this keeps a stray newer install from
+    crashing the whole pipeline over one renamed attribute."""
+    if hasattr(node, "comment"):
+        return node.comment or ""
+    return " ".join(c for c in (getattr(node, "comments", None) or []) if c)
+
+
 def phase_for_ply(ply: int, total_plies: int) -> str:
     """First/last 20 plies are opening/endgame; middle is middlegame. Short
     games (<=40 plies) split into equal thirds instead so very short decisive
@@ -79,7 +89,7 @@ def parse_game_clock(pgn_text: str):
         board.push(move)
         ply += 1
         color = "white" if ply % 2 == 1 else "black"
-        clk = parse_clock(next_node.comment)
+        clk = parse_clock(_node_comment(next_node))
         time_spent = None
         if clk is not None:
             time_spent = round(clocks[color] - clk, 1)

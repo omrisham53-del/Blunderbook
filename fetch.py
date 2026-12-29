@@ -20,7 +20,12 @@ import config  # noqa: E402
 
 USERNAME = config.require_username()
 API_BASE = f"https://api.chess.com/pub/player/{USERNAME}"
-HEADERS = {"User-Agent": "Mozilla/5.0 (chess learning system; personal use)"}
+HEADERS = {"User-Agent": "Blunderbook/1 (personal chess-review script; "
+                         "github.com/omrisham53-del/Blunderbook)"}
+# A plain, honest User-Agent rather than a spoofed browser one -- chess.com's
+# API docs ask for something identifying, and a client that claims to be
+# Mozilla/5.0 while sending none of a browser's other fingerprint headers
+# tends to look MORE suspicious to bot protection, not less.
 
 
 def fetch_json(url: str, attempts: int = 4) -> dict:
@@ -124,17 +129,37 @@ def main():
     args = parser.parse_args()
 
     conn = store.init_db()
-    archives = list_archives()
+    try:
+        archives = list_archives()
+    except urllib.error.HTTPError as exc:
+        sys.exit(f"chess.com is blocking requests right now ({exc.code}, even after "
+                  f"retrying). This usually clears on its own -- wait a few minutes and "
+                  f"run this again.")
     if args.since:
         since_key = args.since.replace("-", "/")
         archives = [a for a in archives if a.rsplit("/", 2)[-2] + "/" + a.rsplit("/", 1)[-1] >= since_key]
 
+    # Newest month first: if chess.com blocks partway through (rate limiting
+    # or a bot challenge), whatever gets lost is the oldest, least relevant
+    # games rather than this month's.
+    archives = list(reversed(archives))
+
     total_seen = 0
     total_new = 0
     by_class = {}
+    months_done = 0
 
-    for archive_url in archives:
-        data = fetch_json(archive_url)
+    for i, archive_url in enumerate(archives):
+        try:
+            data = fetch_json(archive_url)
+        except urllib.error.HTTPError as exc:
+            print(f"\nchess.com is still blocking requests after retrying ({exc.code}). "
+                  f"Stopping here instead of losing what's already stored.")
+            print(f"Got through {months_done}/{len(archives)} months before this happened "
+                  f"-- those games are saved. Run `python fetch.py` again in a few minutes; "
+                  f"this usually clears on its own.")
+            break
+        months_done += 1
         for raw in data.get("games", []):
             total_seen += 1
             tc = raw.get("time_class")
@@ -151,8 +176,10 @@ def main():
             store.insert_game(conn, game)
             if not before:
                 total_new += 1
+        if i < len(archives) - 1:
+            time.sleep(1)  # a small gap between months, gentler on rate limiting
 
-    print(f"Scanned {len(archives)} archive months, {total_seen} total games ({dict(by_class)}).")
+    print(f"Scanned {months_done}/{len(archives)} archive months, {total_seen} total games ({dict(by_class)}).")
     print(f"Stored {total_new} new {config.TIME_CLASS} {config.TIME_CONTROL} games.")
     n = conn.execute(
         "SELECT COUNT(*) AS n FROM games WHERE time_class = ? AND time_control = ?",

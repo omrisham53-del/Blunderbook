@@ -69,7 +69,8 @@ def current_rating() -> tuple[int, str]:
         try:
             req = urllib.request.Request(
                 f"https://api.chess.com/pub/player/{config.USERNAME}/stats",
-                headers={"User-Agent": "Mozilla/5.0 (chess learning system; personal use)"},
+                headers={"User-Agent": "Blunderbook/1 (personal chess-review script; "
+                                        "github.com/omrisham53-del/Blunderbook)"},
             )
             with urllib.request.urlopen(req, timeout=20) as resp:
                 stats = json.loads(resp.read().decode("utf-8"))
@@ -87,12 +88,12 @@ def download_if_missing():
     if RAW_PATH.exists():
         print(f"Using cached {RAW_PATH} ({RAW_PATH.stat().st_size / 1e6:.0f} MB).")
         return
-    print(f"Downloading {URL} ...")
+    print(f"Downloading {URL} (about 300 MB -- the bar below is real progress, not a hang)...")
     # Shells out to curl rather than urllib: Python's bundled CA store has a stale
     # Let's Encrypt intermediate in this environment (confirmed via openssl -- the
     # leaf cert itself is valid), while curl validates against Windows's own
     # live-updated trust store. Real validation either way, just not stale.
-    subprocess.run(["curl", "-sS", "-o", str(RAW_PATH), URL], check=True)
+    subprocess.run(["curl", "-#", "-o", str(RAW_PATH), URL], check=True)
     print(f"Downloaded {RAW_PATH.stat().st_size / 1e6:.0f} MB.")
 
 

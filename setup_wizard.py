@@ -44,6 +44,9 @@ def main():
             print("\nNo changes made. You're already set up -- see the manual for what to run next.")
             return
 
+    print("Just your username -- no password, no API key, nothing to log into. Chess.com's")
+    print("full game history is already public for every account; this only reads the same")
+    print("thing your own profile page shows.\n")
     username = ask("What's your chess.com username? (exactly as it appears on your profile)",
                     required=True)
     time_class = ask("What do you mostly play -- rapid, blitz, or bullet?", default="rapid")
@@ -73,9 +76,10 @@ def main():
         )
         print("Done.")
     except Exception:
-        print("That didn't go through on its own. Open a terminal in this folder and run:")
-        print("  pip install -r requirements.txt")
-        print("then come back and run this setup again.")
+        print("That didn't go through on its own. Close this and run setup.bat / "
+              "setup.command / setup.sh again -- it builds a private Python environment "
+              "for this project first, which avoids the usual \"externally managed "
+              "environment\" pip error on newer Python installs.")
         return
 
     print("\nLast check -- making sure Stockfish is where it's expected.")
@@ -94,7 +98,7 @@ def main():
     print("drill has a win in it. That needs a one-time download from Lichess's free")
     print("puzzle database -- about 300 MB, filtered down and then deleted.")
     print("You can skip it now and run sync_puzzles.py any time later.")
-    want_puzzles = ask("Download the puzzle database now?", default="y")
+    want_puzzles = ask("Download the puzzle database now?", default="n")
     if want_puzzles.lower() in ("y", "yes"):
         sys.stdout.flush()
         subprocess.run([sys.executable, str(HERE / "sync_puzzles.py")])

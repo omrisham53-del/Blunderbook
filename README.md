@@ -26,7 +26,7 @@ Everything runs on your machine. Your games, your database, your engine. Nothing
 
 - **Python 3.10 or newer.**
 - **Stockfish.** Download it, drop the file into the `engine/` folder, don't rename it. No PATH setup, no package manager.
-- **A chess.com account.** Only yours. The tool never sees anyone else's games.
+- **A chess.com account.** Only yours. No password or API key -- it reads your public game archive the same way your profile page does. The tool never sees anyone else's games.
 - **Claude Code**, and this is not optional. One command, `/chess-review`, runs the whole session routine: it asks what you thought went wrong before showing you anything, then explains what the engine actually found, and writes the explanations onto your drills. The Python underneath produces numbers. `/chess-review` is what turns them into something you can use. **Claude Code has to be opened in this folder**, because that is how it finds the command.
 
 ## Getting started
